@@ -48,7 +48,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: EdgeVector/people
-          ref: bdcaee5d6be3500fc1f322f17c0c078d894ba761
+          ref: 559c70277934744db801c8e7c2a1780eca2f5732 # People #94 merged
           path: people-source
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
