@@ -29,7 +29,7 @@ jobs:
       - name: Check the Org command and its People dependency
         run: |
           set -euo pipefail
-          jq -e '.app_id == "org" and .dependencies == {"people": "^1.0.15"}
+          jq -e '.app_id == "org" and .dependencies == {"people": "^1.0.17"}
             and .install.links == [{"source": "src/org", "command": "org"}]' lastdb-app.json >/dev/null
           test -x src/org
           python3 -B src/org --help >/dev/null
@@ -48,13 +48,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: EdgeVector/people
-          ref: 559c70277934744db801c8e7c2a1780eca2f5732 # People #94 merged
+          ref: 16d751823105c42803f7b94e51b22f1465233966 # People 1.0.17, #103 merged
           path: people-source
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: EdgeVector/lastdb
-          ref: e9a1103d816f72996f768e57803ff8b59f671332 # LastDB 0.23.72
+          ref: c4827d14322d1a4c66b2cb352b931cb882a8c90f # LastDB grants-only owner API 55
           path: lastdb-source
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
