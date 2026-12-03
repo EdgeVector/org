@@ -60,7 +60,9 @@ class Session:
             "publisher_account": "local-dev", "publisher_key": "", "publisher_sig": "",
             "status": "listed", "published_at": created,
             "access": {"read": {}, "write": {}, "extensions": []},
-            "dependencies": manifest["dependencies"],
+            # The pinned node reads a v1 receipt. This operation proves the
+            # launcher; dependency resolution has its own LastDB CI operation.
+            "dependencies": list(manifest["dependencies"]),
         }
         receipt = {
             "app_id": app, "sha": sha, "version": version, "channel": "next",
