@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Launch an installed app against an organization database saved in People."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+
+def binding_for(executable, home, org, app):
+    result = subprocess.run(
+        [executable, "--data-dir", home, "app", "run", "people", "people",
+         "--data-dir", home, "--lastdb", executable, "--json", "db", "app-binding", "--", org, app],
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
+    )
+    if result.returncode:
+        raise ValueError(result.stderr.strip() or "People could not look up the binding")
+
+    binding = json.loads(result.stdout)
+    if not isinstance(binding, dict) or (binding.get("org"), binding.get("appId")) != (org, app):
+        raise ValueError("People returned a different organization or app")
+    database, command = binding.get("databaseId"), binding.get("command")
+    if not (isinstance(database, str) and re.fullmatch(r"[0-9a-f]{64}", database)
+            and isinstance(command, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", command)):
+        raise ValueError("People returned an invalid database ID or command")
+    return database, command
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="org", description=__doc__)
+    parser.add_argument("--data-dir", default=os.environ.get("LASTDB_HOME") or Path.home() / ".lastdb")
+    parser.add_argument("--lastdb", type=Path, help="LastDB executable. Default: lastdb on PATH")
+    parser.add_argument("org", help="Organization name saved in People")
+    parser.add_argument("app", help="Installed app ID")
+    parser.add_argument("args", nargs=argparse.REMAINDER, help="Arguments for the app's command")
+    args = parser.parse_args()
+    try:
+        executable = args.lastdb or shutil.which("lastdb")
+        if not executable:
+            raise ValueError("supply --lastdb or put lastdb on PATH")
+        executable = str(Path(executable).resolve())
+        home = str(Path(args.data_dir).resolve())
+        database, command = binding_for(executable, home, args.org, args.app)
+        argv = [executable, "--data-dir", home, "--db", database, "app", "run", args.app, command, *args.args]
+        os.execv(executable, argv)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print(f"org: {' '.join(str(error).split())}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
