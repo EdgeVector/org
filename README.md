@@ -1,4 +1,36 @@
-# org
+# Org
+
+Org runs installed LastDB apps against organization databases configured in
+[People](https://github.com/EdgeVector/people). The `org` registry package
+declares `people` as a dependency. Use a People release with
+`people db create --org` and `people db app-binding`, and a LastDB release
+that supports direct Org member writes, such as 0.23.72.
+
+With People, Org and Brain installed on the selected LastDB node:
+
+```sh
+people db create work --org
+people db attach-app work brain
+org work brain init
+org work brain get project-note
+```
+
+People owns invitations, signed grants and per-app database bindings. The
+launcher asks the installed People app for the binding and delegates to
+LastDB's database-bound app launcher. A joined writer or reader can save a
+local binding after the shared database and its schemas are ready.
+
+`lastdb app run org org work brain ...` selects the registry-installed Org
+launcher explicitly when an older Bun command is also on the path.
+
+Org's required CI exercises both apps in an isolated LastDB session with
+stock Brain. It checks missing dependencies and bindings, record isolation
+across databases, and direct member publication with the owner offline.
+
+## Legacy Bun CLI
+
+The following instructions describe the earlier Bun CLI for existing
+installations. Its organization records use the legacy `org/*` schemas.
 
 **LastDB Org** is a separate app for **shared organization databases** on your
 local Mini node. Membership and named DBs live as ordinary `org/*` records next

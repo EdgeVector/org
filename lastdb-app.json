@@ -1,0 +1,23 @@
+{
+  "app_id": "org",
+  "version": "1.0.0",
+  "source": "https://github.com/EdgeVector/org.git",
+  "audience": "public",
+  "metadata": {
+    "display_name": "Org",
+    "description": "Run installed LastDB apps against organization databases configured in People.",
+    "homepage_url": "https://github.com/EdgeVector/org"
+  },
+  "contract_surfaces": ["http"],
+  "run": {
+    "runtime": "command",
+    "entrypoint": "src/org"
+  },
+  "dependencies": ["people"],
+  "schemas": [],
+  "access": {"read": [], "write": [], "extensions": []},
+  "install": {
+    "links": [{"source": "src/org", "command": "org"}],
+    "probe": [{"argv": ["python3", "-B", "src/org", "--help"], "timeout_s": 10}]
+  }
+}

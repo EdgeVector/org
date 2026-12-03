@@ -28,6 +28,13 @@ Decision: `decision-2026-10-09-retire-all-tests-and-test-coverage`.
 
 # Org App — Agent Instructions
 
+The registry app is the Python launcher at `src/org`. Its only app
+dependency is People. Keep People as the owner of database bindings and use
+its installed `db app-binding` command for lookup. Required CI runs the
+launcher with People and stock Brain on a generated loopback session.
+
+The existing Bun CLI at `src/cli.ts` uses the legacy model below.
+
 ## Secrets
 
 - Org E2E keys and org private keys go through **LastSecrets only**.
