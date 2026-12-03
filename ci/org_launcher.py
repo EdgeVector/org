@@ -60,9 +60,9 @@ class Session:
             "publisher_account": "local-dev", "publisher_key": "", "publisher_sig": "",
             "status": "listed", "published_at": created,
             "access": {"read": {}, "write": {}, "extensions": []},
-            # The pinned node reads a v1 receipt. This operation proves the
-            # launcher; dependency resolution has its own LastDB CI operation.
-            "dependencies": list(manifest["dependencies"]),
+            # Keep the manifest's versioned declaration in this disposable
+            # receipt. Dependency resolution has its own LastDB CI operation.
+            "dependencies": manifest["dependencies"],
         }
         receipt = {
             "app_id": app, "sha": sha, "version": version, "channel": "next",
@@ -134,8 +134,9 @@ def exercise_owner(session):
     refused(session.brain("owner", "work", "get", SLUG, check=False), "work has no binding")
 
     work = run("owner", "db", "create", "work", "--org")
-    if work.get("policy") != "multi_writer":
-        raise RuntimeError("People did not create a multi-writer database")
+    if (work.get("state") != "ready" or (work.get("may") or {}).get("grant") is not True
+            or "policy" in work):
+        raise RuntimeError("People did not create a ready grant-controlled owner database")
     family = run("owner", "db", "create", "family", "--org")
     for database, alias in ((work, "work"), (family, "home")):
         args = ("db", "attach-app", database["id"], "brain", "--org", alias)
@@ -193,7 +194,7 @@ def exercise_members(session, work):
     session.dev("stop", "reader")
     session.dev("start", "reader")
     require_note(session, "reader", "work", slug, value)
-    print("Stock Brain published a member's write with the owner offline. A reader saw it after restart and was refused on write.")
+    print("A write grant let stock Brain publish directly with the owner offline. A reader saw it after restart and was refused on write.")
 
 
 def main():

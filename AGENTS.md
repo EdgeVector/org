@@ -32,6 +32,11 @@ The registry app is the Python launcher at `src/org`. Its only app
 dependency is People. Keep People as the owner of database bindings and use
 its installed `db app-binding` command for lookup. Required CI runs the
 launcher with People and stock Brain on a generated loopback session.
+The registry app requires People 1.0.17 or later in the stable 1.x series and
+LastDB owner API 55 support. Grants decide direct versus proposal writes;
+do not restore a birth policy or `multi_writer` create flag. Hosted sharing
+requires relay revision 7 or later. Keep CI on accepted People and LastDB
+commits that implement this contract.
 
 The existing Bun CLI at `src/cli.ts` uses the legacy model below.
 
