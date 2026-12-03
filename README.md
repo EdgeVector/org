@@ -2,9 +2,13 @@
 
 Org runs installed LastDB apps against organization databases configured in
 [People](https://github.com/EdgeVector/people). The `org` registry package
-declares `people` as a dependency. Use a People release with
-`people db create --org` and `people db app-binding`, and a LastDB release
-that supports direct Org member writes, such as 0.23.72.
+declares `people: ^1.0.15`: People 1.0.15 or a newer stable 1.x release.
+Org 1.0.1 requires a LastDB installer that supports versioned app dependencies.
+That installer includes a missing People app in the install plan, keeps an
+installed People version that satisfies the range, and asks before changing an
+installed version to satisfy it. Older installers remain on the legacy Org
+listing; they cannot install Org 1.0.1 through their signed registry list.
+Use a LastDB release that also supports direct Org member writes.
 
 With People, Org and Brain installed on the selected LastDB node:
 

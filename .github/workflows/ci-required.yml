@@ -29,7 +29,7 @@ jobs:
       - name: Check the Org command and its People dependency
         run: |
           set -euo pipefail
-          jq -e '.app_id == "org" and .dependencies == ["people"]
+          jq -e '.app_id == "org" and .dependencies == {"people": "^1.0.15"}
             and .install.links == [{"source": "src/org", "command": "org"}]' lastdb-app.json >/dev/null
           test -x src/org
           python3 -B src/org --help >/dev/null

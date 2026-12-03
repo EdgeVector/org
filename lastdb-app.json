@@ -1,6 +1,6 @@
 {
   "app_id": "org",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "source": "https://github.com/EdgeVector/org.git",
   "audience": "public",
   "metadata": {
@@ -13,7 +13,7 @@
     "runtime": "command",
     "entrypoint": "src/org"
   },
-  "dependencies": ["people"],
+  "dependencies": {"people": "^1.0.15"},
   "schemas": [],
   "access": {"read": [], "write": [], "extensions": []},
   "install": {
