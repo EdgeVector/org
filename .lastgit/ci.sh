@@ -2,6 +2,8 @@
 # Merge gate for the org app. Run by .github/workflows/ci-required.yml (GitHub Actions).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+python3 scripts/check-app-versioning.py
 shopt -s nullglob 2>/dev/null || true
 
 # 1. shell syntax
