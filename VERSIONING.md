@@ -2,6 +2,8 @@
 
 The registry-installed Python Org launcher is a stable 1.x app. Its release follows the [common LastDB app versioning policy](https://github.com/EdgeVector/lastdb/blob/main/docs/app-versioning.md).
 
+A `stable` registry channel is a distribution lane. It does not change the app's declared stability or compatibility promise.
+
 ## Supported public contract
 
 - `org ORG APP ...` resolves an installed app's saved organization database binding through People's `db app-binding` command and delegates the remaining arguments to LastDB's database-bound app launcher.
