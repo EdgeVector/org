@@ -59,7 +59,7 @@ jobs:
           bun-version: "1.3.10"
       - name: Fetch verified newest LastDB nightly CLI
         id: lastdb
-        uses: EdgeVector/.github/lastdb-node@f43b89d777e430813d42982cb4dcf8dfa1a176b6
+        uses: EdgeVector/.github/lastdb-node@43927ef4518fff6208eb1c47ae3ea65b69f7f3c7
         with:
           start: "false"
       - name: Run the Org launcher with People and Brain
