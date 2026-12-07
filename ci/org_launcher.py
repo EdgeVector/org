@@ -59,7 +59,11 @@ class Session:
             "source": manifest["source"], "api_version": 1, "lastdb_build": "local-dev",
             "publisher_account": "local-dev", "publisher_key": "", "publisher_sig": "",
             "status": "listed", "published_at": created,
-            "access": {"read": {}, "write": {}, "extensions": []},
+            "access": {
+                "read": {},
+                "write": {},
+                "extensions": manifest.get("access", {}).get("extensions", []),
+            },
             # Keep the manifest's versioned declaration in this disposable
             # receipt. Dependency resolution has its own LastDB CI operation.
             "dependencies": manifest["dependencies"],

@@ -15,7 +15,7 @@
   },
   "dependencies": {"people": "^1.0.17"},
   "schemas": [],
-  "access": {"read": [], "write": [], "extensions": []},
+  "access": {"read": [], "write": [], "extensions": ["app_bind"]},
   "install": {
     "links": [{"source": "src/org", "command": "org"}],
     "probe": [{"argv": ["python3", "-B", "src/org", "--help"], "timeout_s": 10}]
