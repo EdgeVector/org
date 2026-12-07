@@ -35,8 +35,10 @@ launcher with People and stock Brain on a generated loopback session.
 The registry app requires People 1.0.17 or later in the stable 1.x series and
 LastDB owner API 55 support. Grants decide direct versus proposal writes;
 do not restore a birth policy or `multi_writer` create flag. Hosted sharing
-requires relay revision 7 or later. Keep CI on accepted People and LastDB
-commits that implement this contract.
+requires relay revision 7 or later. Keep CI on an accepted People commit
+that implements this contract. The loopback job gates on the newest stable
+LastDB release; the newest nightly runs the same commands as a warning that
+does not block.
 
 ## Local checks
 
@@ -50,4 +52,4 @@ python3 -B src/org --help
 ## Venue
 
 - GitHub is the source and review host for `EdgeVector/org`. Use `gh` for product PRs.
-- The required `ci-required` job runs `.lastgit/ci.sh` and the standalone loopback check in `.github/workflows/ci-required.yml`.
+- The required `ci-required` job runs `.lastgit/ci.sh` and the standalone loopback check in `.github/workflows/ci-required.yml`. The loopback check on the stable LastDB release is the gate; its nightly leg is a warning.
