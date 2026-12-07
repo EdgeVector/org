@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: EdgeVector/people
-          ref: 16d751823105c42803f7b94e51b22f1465233966 # People 1.0.17, #103 merged
+          ref: 5ccecbd7cab89e038cb1970ea3cb950566ef417f # People 1.0.19, #113 merged (Seatbelt fixes)
           path: people-source
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
