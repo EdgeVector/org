@@ -16,6 +16,6 @@ An incompatible launcher, binding or dependency-major change requires a major re
 
 ## Version sources and release evidence
 
-`lastdb-app.json` is the registry launcher's sole release-version producer, so `app-versioning.json` declares no additional sources. `package.json` version 0.1.1 belongs to the earlier Bun CLI at `src/cli.ts`, which the registry manifest does not install; it is deliberately excluded. The vendored SDK, legacy invitation/config formats and their version constants have independent versions.
+`lastdb-app.json` is the registry launcher's sole release-version producer, so `app-versioning.json` declares no additional sources.
 
 The existing required workflow checks the source and manifest, then runs the Python launcher with accepted People and stock Brain on an isolated loopback session. It exercises saved bindings, database isolation and direct member publication with the owner offline. Review those actual results before publication; the source alignment check is separate evidence.

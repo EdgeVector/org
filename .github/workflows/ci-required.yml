@@ -16,12 +16,11 @@ concurrency:
 
 jobs:
   check:
-    name: Typecheck and validate the Org manifest
+    name: Validate the Org launcher and manifest
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
       - name: Merge gate (.lastgit/ci.sh)
         env:
           NO_COLOR: "1"

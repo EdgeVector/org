@@ -1,6 +1,6 @@
 {
   "app_id": "org",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "source": "https://github.com/EdgeVector/org.git",
   "audience": "public",
   "metadata": {
