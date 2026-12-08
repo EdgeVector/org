@@ -39,7 +39,7 @@ jobs:
       - name: Check the Org command and its People dependency
         run: |
           set -euo pipefail
-          jq -e '.app_id == "org" and .dependencies == {"people": "^1.0.17"}
+          jq -e '.app_id == "org" and .dependencies == {"people": "^1.1.0"}
             and .install.links == [{"source": "src/org", "command": "org"}]' lastdb-app.json >/dev/null
           test -x src/org
           python3 -B src/org --help >/dev/null
@@ -62,7 +62,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: EdgeVector/people
-          ref: 5ccecbd7cab89e038cb1970ea3cb950566ef417f # People 1.0.19, #113 merged (Seatbelt fixes)
+          ref: effc67ab296dabc35c64159d63a26aff6272f035 # People 1.1.0, #114 merged
           path: people-source
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6

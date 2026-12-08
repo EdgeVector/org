@@ -10,7 +10,7 @@ A `stable` registry channel is a distribution lane. It does not change the app's
 - The launcher preserves command arguments, target database selection and the delegated command's exit behavior. Missing dependencies or bindings fail without selecting another database.
 - People owns the durable database bindings, invitations and publisher-signed grants. Org does not introduce a separate record model or a birth policy. Compatible upgrades preserve existing bindings and access boundaries.
 
-The supported People range remains `^1.0.17`: a compatible People patch does not raise Org's minimum. People requires owner API 55 support; hosted sharing requires relay revision 7. Native installation handles missing dependencies and approval of installed dependency upgrades.
+The supported People range is `^1.1.0`: Org 1.0.5 aligns with People 1.1.0 on LastDB 0.23.97. People requires owner API 55 support; hosted sharing requires relay revision 7. Native installation handles missing dependencies and approval of installed dependency upgrades.
 
 An incompatible launcher, binding or dependency-major change requires a major release. Compatible additions are minor releases; compatible fixes, documentation and release tooling are patches.
 
