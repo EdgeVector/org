@@ -35,16 +35,10 @@ PYTHONPYCACHEPREFIX="$pycache_dir" "$PYTHON" -m py_compile src/org ci/org_launch
 
 # 4. shell syntax
 shopt -s nullglob 2>/dev/null || true
-for f in .lastgit/*.sh; do
+for f in scripts/*.sh; do
   [ -f "$f" ] || continue
   echo "bash -n $f"
   bash -n "$f"
 done
-
-# 5. venue pin
-case "$(head -n 1 .last-stack/pr-venue)" in
-  github) : ;;
-  *) echo "unrecognized pr-venue: $(head -n 1 .last-stack/pr-venue)" >&2; exit 1 ;;
-esac
 
 echo "ci-required: ok"

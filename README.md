@@ -40,11 +40,11 @@ across databases, and direct member publication with the owner offline.
 ## Checks
 
 ```sh
-bash .lastgit/ci.sh
+bash scripts/ci.sh
 python3 -B src/org --help
 ```
 
-Required CI runs `.lastgit/ci.sh` plus the loopback integration job in
+Required CI runs `scripts/ci.sh` plus the loopback integration job in
 [`.github/workflows/ci-required.yml`](.github/workflows/ci-required.yml).
 The loopback job gates on the newest stable LastDB release. The newest
 nightly runs the same commands as a warning that does not block.

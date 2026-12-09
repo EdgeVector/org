@@ -45,11 +45,11 @@ does not block.
 The tests are deleted (Tom, 2026-10-09). Run the non-test syntax, manifest, and versioning checks locally:
 
 ```sh
-bash .lastgit/ci.sh
+bash scripts/ci.sh
 python3 -B src/org --help
 ```
 
 ## Venue
 
 - GitHub is the source and review host for `EdgeVector/org`. Use `gh` for product PRs.
-- The required `ci-required` job runs `.lastgit/ci.sh` and the standalone loopback check in `.github/workflows/ci-required.yml`. The loopback check on the stable LastDB release is the gate; its nightly leg is a warning.
+- The required `ci-required` job runs `scripts/ci.sh` and the standalone loopback check in `.github/workflows/ci-required.yml`. The loopback check on the stable LastDB release is the gate; its nightly leg is a warning.
