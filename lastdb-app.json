@@ -1,6 +1,16 @@
 {
   "app_id": "org",
-  "version": "1.0.5",
+  "version": "1.0.6",
+  "skills": {
+    "org-use-installed-app": {
+      "path": "skills/org-use-installed-app/SKILL.md",
+      "description": "Run an installed LastDB app against the exact organization database and verify that reads and writes use that binding."
+    },
+    "org-bind-installed-app": {
+      "path": "skills/org-bind-installed-app/SKILL.md",
+      "description": "Prepare an installed LastDB app for a verified organization database and save its local Org launcher binding."
+    }
+  },
   "source": "https://github.com/EdgeVector/org.git",
   "audience": "public",
   "metadata": {
