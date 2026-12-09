@@ -1,6 +1,6 @@
 name: ci-required
 
-# The gate of record for EdgeVector/org. The check job runs .lastgit/ci.sh and the
+# The gate of record for EdgeVector/org. The check job runs scripts/ci.sh and the
 # manifest checks. The org-loopback job runs the actual Org launcher with People and
 # stock Brain on a `lastdb dev` session of a released LastDB.
 #
@@ -32,10 +32,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Merge gate (.lastgit/ci.sh)
+      - name: Merge gate (scripts/ci.sh)
         env:
           NO_COLOR: "1"
-        run: bash .lastgit/ci.sh
+        run: bash scripts/ci.sh
       - name: Check the Org command and its People dependency
         run: |
           set -euo pipefail
