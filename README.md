@@ -10,14 +10,13 @@ Release compatibility and version sources: [VERSIONING.md](VERSIONING.md).
 
 Org runs installed LastDB apps against organization databases configured in
 [People](https://github.com/EdgeVector/people). The `org` registry package
-declares `people: ^1.1.0`: People 1.1.0 or a newer stable 1.x release.
-Org 1.0.5 requires a LastDB installer that supports versioned app dependencies.
-That installer includes a missing People app in the install plan, keeps an
-installed People version that satisfies the range, and asks before changing an
-installed version to satisfy it. Older installers remain on the legacy Org
-listing; they cannot install Org 1.0.5 through their signed registry list.
-People 1.1.0 checks that the selected LastDB supports owner API 55, whose
-grants decide writes in every shared database: `write` publishes directly,
+declares `people: ^2.0.0`: People 2.0.0 or a newer stable 2.x release.
+Org 2.0 declares `"app_api_version": 2` and needs a LastDB node that speaks
+the strict API contract (API 56, app API 2). The installer includes a missing
+People app in the install plan, keeps an installed People version that
+satisfies the range, and asks before changing an installed version to satisfy
+it. People 2.0 checks that the selected LastDB speaks exactly those versions;
+its grants decide writes in every shared database: `write` publishes directly,
 `submit` sends a proposal for the publisher to decide, and `read` is read only.
 There is no birth policy or special database kind. Hosted sharing also needs
 a relay serving revision 7 or later.

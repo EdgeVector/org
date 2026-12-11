@@ -18,8 +18,9 @@ The registry app is the Python launcher at `src/org`. Its only app
 dependency is People. Keep People as the owner of database bindings and use
 its installed `db app-binding` command for lookup. Required CI runs the
 launcher with People and stock Brain on a generated loopback session.
-The registry app requires People 1.1.0 or later in the stable 1.x series and
-LastDB owner API 55 support. Grants decide direct versus proposal writes;
+The registry app declares `"app_api_version": 2` and requires People 2.0.0 or
+later in the stable 2.x series, on a LastDB node that speaks the strict API
+contract (API 56, app API 2; no supported range, no old shapes). Grants decide direct versus proposal writes;
 do not restore a birth policy or `multi_writer` create flag. Hosted sharing
 requires relay revision 7 or later. Keep CI on an accepted People commit
 that implements this contract. The loopback job gates on the newest stable
