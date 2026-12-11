@@ -72,7 +72,7 @@ jobs:
           bun-version: "1.3.10"
       - name: Fetch People from the App Registry (range from lastdb-app.json)
         id: people
-        uses: EdgeVector/.github/app-dependency@0968c6d1559559e4c0e91b4de0fa493fae6a20a8
+        uses: EdgeVector/.github/app-dependency@b9a87af32d67b631cfc73fb7f412ca12169b80cb
         with:
           app-id: people
           path: people-source
