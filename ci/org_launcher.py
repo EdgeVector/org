@@ -15,8 +15,10 @@ SLUG = "org-launcher-proof"
 
 
 class Session:
-    def __init__(self, cli, people, root):
+    def __init__(self, cli, people, people_sha, root):
         self.cli, self.people, self.root = cli, people, root
+        # People comes from its App Registry release, which has no .git: the release names its commit.
+        self.release_shas = {people: people_sha}
         self.links = root / ".local" / "bin"
         self.links.mkdir(mode=0o700, parents=True)
         for command in ("lastdb", "org"):
@@ -45,7 +47,8 @@ class Session:
         self.dev("install", role, source)
         manifest = json.loads((source / "lastdb-app.json").read_text())
         app, version = manifest["app_id"], manifest["version"]
-        sha = subprocess.check_output(["git", "-C", source, "rev-parse", "HEAD"], text=True).strip()
+        sha = self.release_shas.get(source) or subprocess.check_output(
+            ["git", "-C", source, "rev-parse", "HEAD"], text=True).strip()
         home = self.homes[role]
         # dev install registers the real grant and schemas. A local receipt in the
         # disposable session lets app run exercise the regular executable resolver.
@@ -215,12 +218,14 @@ def exercise_members(session, work):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
-    parser.add_argument("--people", type=Path, required=True)
+    parser.add_argument("--people", type=Path, required=True, help="extracted People release")
+    parser.add_argument("--people-sha", required=True, help="source commit the signed People listing names")
     args = parser.parse_args()
     if os.environ.get("GITHUB_ACTIONS") != "true":
         raise SystemExit("run this product operation in CI")
     with tempfile.TemporaryDirectory(prefix="o-", dir="/tmp") as directory:
-        session = Session(args.cli.resolve(strict=True), args.people.resolve(strict=True), Path(directory))
+        session = Session(args.cli.resolve(strict=True), args.people.resolve(strict=True), args.people_sha,
+                          Path(directory))
         try:
             session.start()
             exercise_members(session, exercise_owner(session))
