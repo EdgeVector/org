@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -81,9 +82,19 @@ class Session:
         bin_dir = home / ".local" / "bin"
         bin_dir.mkdir(mode=0o700, parents=True)
         (bin_dir / "lastdb").symlink_to(self.cli)
-        self.dev("exec", role, "--", "/usr/bin/env", f"HOME={home}", self.cli,
+        setup = ["exec", role, "--", "/usr/bin/env", f"HOME={home}", self.cli,
                  "setup", "--app", "brain", "--non-interactive",
-                 "--env", "prod", "--channel", "next", "--json", timeout=300)
+                 "--env", "prod", "--channel", "next", "--json"]
+        result = self.dev(*setup, check=False, timeout=300)
+        plan = re.search(r"--accept-dependency-plan ([0-9a-f]{64})", result.stderr)
+        if result.returncode and plan:
+            # Brain's release brings dependencies. Log the plan setup showed, then accept
+            # exactly that plan on this throwaway node; a different plan fails again.
+            print(f"brain dependency plan for {role}: {plan.group(1)}")
+            print(result.stdout.strip()[-4000:])
+            result = self.dev(*setup, "--accept-dependency-plan", plan.group(1), check=False, timeout=300)
+        if result.returncode:
+            raise RuntimeError(f"lastdb dev exec failed: {result.stderr.strip()[-1200:]}")
 
     def people_cli(self, role, *args, **options):
         return self.dev("exec", role, "--", self.cli, "app", "run", "people", "people", *args, **options)
