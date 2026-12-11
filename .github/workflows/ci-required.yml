@@ -61,12 +61,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: EdgeVector/people
-          ref: effc67ab296dabc35c64159d63a26aff6272f035 # People 1.1.0, #114 merged
-          path: people-source
-          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -76,6 +70,12 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: "1.3.10"
+      - name: Fetch People from the App Registry (range from lastdb-app.json)
+        id: people
+        uses: EdgeVector/.github/app-dependency@bc8285c0c645c2c553f2a5f8fd7da29b7f5e7e7c
+        with:
+          app-id: people
+          path: people-source
       - name: Fetch and verify the newest LastDB ${{ matrix.lastdb }}
         id: lastdb
         uses: EdgeVector/.github/lastdb-node@4f077922ba4692c03e53a440dffd2ed294f39bf8
@@ -89,14 +89,16 @@ jobs:
           LASTDB_VERSION: ${{ steps.lastdb.outputs.version }}
           LASTDB_TAG: ${{ steps.lastdb.outputs.tag }}
           LASTDB_REVISION: ${{ steps.lastdb.outputs.revision }}
+          PEOPLE_VERSION: ${{ steps.people.outputs.version }}
+          PEOPLE_SHA: ${{ steps.people.outputs.sha }}
         run: |
           set -euo pipefail
-          python3 -B ci/org_launcher.py --cli "$LASTDB_CLI" --people people-source |
+          python3 -B ci/org_launcher.py --cli "$LASTDB_CLI" --people people-source --people-sha "$PEOPLE_SHA" |
             tee "$RUNNER_TEMP/org-launcher.log"
           {
             echo "## Standalone Org launcher on LastDB $LASTDB_CHANNEL"
             echo "Org: $(git rev-parse HEAD)"
-            echo "People: $(git -C people-source rev-parse HEAD)"
+            echo "People: $PEOPLE_VERSION ($PEOPLE_SHA), App Registry stable"
             echo "LastDB $LASTDB_CHANNEL: $LASTDB_VERSION, tag $LASTDB_TAG ($LASTDB_REVISION)"
             cat "$RUNNER_TEMP/org-launcher.log"
           } >> "$GITHUB_STEP_SUMMARY"
