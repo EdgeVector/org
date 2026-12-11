@@ -1,5 +1,11 @@
 # Org
 
+**Run an installed LastDB app in a named team database saved in People.**
+
+A [LastDB](https://lastdb.com) app. LastDB lets you build collaborative apps without running infrastructure.
+
+[App page](https://lastdb.com/apps/org) · [All apps](https://lastdb.com/apps) · [Install LastDB](https://lastdb.com/docs/install) · [Build an app](https://lastdb.com/developer)
+
 Release compatibility and version sources: [VERSIONING.md](VERSIONING.md).
 
 Org runs installed LastDB apps against organization databases configured in
@@ -56,3 +62,11 @@ nightly runs the same commands as a warning that does not block.
 - LastDB: https://lastdb.com
 - Agent guide: https://lastdb.com/llms.txt
 - License: [Apache-2.0](LICENSE)
+
+## Contributing
+
+Open issues and pull requests in this repository. LastDB's
+[contributing guide](https://github.com/EdgeVector/lastdb/blob/main/CONTRIBUTING.md)
+and [code of conduct](https://github.com/EdgeVector/lastdb/blob/main/CODE_OF_CONDUCT.md)
+apply here too. Ask questions in
+[LastDB Discussions](https://github.com/EdgeVector/lastdb/discussions).
