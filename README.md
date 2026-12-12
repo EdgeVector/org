@@ -10,13 +10,14 @@ Release compatibility and version sources: [VERSIONING.md](VERSIONING.md).
 
 Org runs installed LastDB apps against organization databases configured in
 [People](https://github.com/EdgeVector/people). The `org` registry package
-declares `people: ^1.1.0`: People 1.1.0 or a newer stable 1.x release. On
-the app API 2 list that is People 1.3.0 or later.
-Org 1.1 declares `"app_api_version": 2` and needs a LastDB node that speaks
+declares `people: ^2.0.0`: People 2.0.0 or a newer stable 2.x release.
+People 2.0 makes and checks contacts itself (`people contact`), and no part
+of Org runs a LastDB contact command.
+Org 2.0 declares `"app_api_version": 2` and needs a LastDB node that speaks
 the strict API contract (API 65, app API 2, LastDB SDK 2.0.3). The installer
 includes a missing People app in the install plan, keeps an installed People
 version that satisfies the range, and asks before changing an installed
-version to satisfy it. People 1.3 checks that the selected LastDB speaks
+version to satisfy it. People checks that the selected LastDB speaks
 exactly those versions;
 its grants decide writes in every shared database: `write` publishes directly,
 `submit` sends a proposal for the publisher to decide, and `read` is read only.
@@ -43,6 +44,8 @@ launcher explicitly.
 Org's required CI exercises both apps in an isolated LastDB session with
 stock Brain. It checks missing dependencies and bindings, record isolation
 across databases, and direct member publication with the owner offline.
+Each member's contact comes from `people contact --out FILE` on its own
+running node; the owner saves it with `people person add`.
 
 ## Checks
 
