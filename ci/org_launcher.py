@@ -111,10 +111,18 @@ class Session:
         return self.dev("exec", role, "--", self.links / "org", scope, "brain", *args, **options)
 
     def contact(self, role):
+        """The role's node key and its contact file, from `people contact` on the running node.
+
+        People signs the contact as the installed `people` app, so the role needs
+        People installed and its daemon running.
+        """
         target = self.root / f"{role}.contact"
-        result = self.dev("exec", role, "--", self.cli, "--data-dir", self.homes[role],
-                          "share", "contact", "--out", target)
-        return json.loads(result.stdout)["recipient_public_key"], target
+        made = self.people_json(role, "contact", "--out", target)
+        key = made.get("nodeKey")
+        if (not isinstance(key, str) or not re.fullmatch(r"[0-9a-f]{64}", key)
+                or made.get("out") != str(target) or not target.read_text(encoding="ascii").strip()):
+            raise RuntimeError(f"People did not make a contact for {role}")
+        return key, target
 
 
 def refused(result, expected):
