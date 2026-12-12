@@ -5,10 +5,12 @@ name: ci-required
 # stock Brain on a `lastdb dev` session of a released LastDB.
 #
 # Which LastDB (Tom, 2026-12-07): LastDB keeps the app contract and proves it on
-# every build. This app proves itself on a released LastDB, here. The stable release
-# is the gate. The newest nightly runs the same commands as a warning: a failure
-# there does not fail ci-required. This app does not build LastDB and has no
-# scheduled run for LastDB changes.
+# every build. This app proves itself on a released LastDB, here. The newest
+# nightly is the gate. Stable LastDB is still 0.23.x and rejects app API 2.
+# Stable lane advisory until a stable LastDB with app API 2 ships; re-require it after that release.
+# This app does not build LastDB and has no scheduled run for LastDB changes.
+# Org pins no @lastdb/app-sdk, lastdb_app_client, or lastdb_api. It declares app
+# API 2 and runs on a node that speaks API 62, which LastDB SDK 2.0.0 requires.
 on:
   pull_request:
     branches: [main]
@@ -47,8 +49,11 @@ jobs:
       - name: Check the Org command and its People dependency
         run: |
           set -euo pipefail
-          jq -e '.app_id == "org" and .dependencies == {"people": "^1.1.0"}
+          jq -e '.app_id == "org" and .app_api_version == 2 and .dependencies == {"people": "^2.0.0"}
             and .install.links == [{"source": "src/org", "command": "org"}]' lastdb-app.json >/dev/null
+          # lastdb_api 2.0.0 SchemaRecordKeys holds only primary. An alternates member
+          # or field_data_classifications is refused.
+          jq -e '[.schemas[] | ((.record_keys | has("alternates")) or has("field_data_classifications"))] | any | not' lastdb-app.json >/dev/null
           test -x src/org
           python3 -B src/org --help >/dev/null
 
@@ -58,8 +63,8 @@ jobs:
       fail-fast: false
       matrix:
         lastdb: [stable, nightly]
-    # The stable LastDB is the gate. The nightly is a warning.
-    continue-on-error: ${{ matrix.lastdb == 'nightly' }}
+    # Nightly is the gate. Stable lane advisory until a stable LastDB with app API 2 ships; re-require it after that release.
+    continue-on-error: ${{ matrix.lastdb == 'stable' }}
     # LastDB releases only the Apple silicon build.
     runs-on: macos-15
     timeout-minutes: 20
@@ -82,6 +87,8 @@ jobs:
         with:
           app-id: people
           path: people-source
+          # People 2.0.0 is an app API 2 listing. The action's default list is app API 1.
+          api-version: "2"
       - name: Fetch and verify the newest LastDB ${{ matrix.lastdb }}
         id: lastdb
         uses: EdgeVector/.github/lastdb-node@4f077922ba4692c03e53a440dffd2ed294f39bf8
@@ -108,11 +115,11 @@ jobs:
             echo "LastDB $LASTDB_CHANNEL: $LASTDB_VERSION, tag $LASTDB_TAG ($LASTDB_REVISION)"
             cat "$RUNNER_TEMP/org-launcher.log"
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Warn when the nightly breaks this app
-        if: ${{ failure() && matrix.lastdb == 'nightly' }}
+      - name: Note that the stable lane is advisory
+        if: ${{ failure() && matrix.lastdb == 'stable' }}
         shell: bash
         run: |
-          echo "::warning title=LastDB nightly::Org does not pass on the newest LastDB nightly. This does not block. If the stable job passes, report the behavior Org relies on to EdgeVector/lastdb, so it joins the app contract."
+          echo "::warning title=LastDB stable::Stable lane advisory until a stable LastDB with app API 2 ships; re-require it after that release."
 
   ci-required:
     name: ci-required
