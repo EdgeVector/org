@@ -60,7 +60,7 @@ class Session:
         created = "1970-01-01T00:00:00Z"
         listing = {
             "app_id": app, "channel": "next", "app_version": version, "sha": sha,
-            "source": manifest["source"], "api_version": 1, "lastdb_build": "local-dev",
+            "source": manifest["source"], "api_version": manifest["app_api_version"], "lastdb_build": "local-dev",
             "publisher_account": "local-dev", "publisher_key": "", "publisher_sig": "",
             "status": "listed", "published_at": created,
             "access": {
