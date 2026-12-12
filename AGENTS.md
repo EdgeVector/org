@@ -20,12 +20,13 @@ its installed `db app-binding` command for lookup. Required CI runs the
 launcher with People and stock Brain on a generated loopback session.
 The registry app declares `"app_api_version": 2` and requires People 2.0.0 or
 later in the stable 2.x series, on a LastDB node that speaks the strict API
-contract (API 56, app API 2; no supported range, no old shapes). Grants decide direct versus proposal writes;
-do not restore a birth policy or `multi_writer` create flag. Hosted sharing
-requires relay revision 7 or later. Keep CI on an accepted People commit
-that implements this contract. The loopback job gates on the newest stable
-LastDB release; the newest nightly runs the same commands as a warning that
-does not block.
+contract (API 62, app API 2, LastDB SDK 2.0.0; no supported range, no old
+shapes). Grants decide direct versus proposal writes; do not restore a birth
+policy or `multi_writer` create flag. Hosted sharing requires relay revision 7
+or later. Keep CI on an accepted People commit that implements this contract.
+The loopback job gates on the newest nightly LastDB release. Stable LastDB
+0.23.x rejects app API 2, so that lane keeps running and does not fail
+`ci-required`. Stable lane advisory until a stable LastDB with app API 2 ships; re-require it after that release.
 
 ## Local checks
 
@@ -39,4 +40,4 @@ python3 -B src/org --help
 ## Venue
 
 - GitHub is the source and review host for `EdgeVector/org`. Use `gh` for product PRs.
-- The required `ci-required` job runs `scripts/ci.sh` and the standalone loopback check in `.github/workflows/ci-required.yml`. The loopback check on the stable LastDB release is the gate; its nightly leg is a warning.
+- The required `ci-required` job runs `scripts/ci.sh` and the standalone loopback check in `.github/workflows/ci-required.yml`. The loopback check on the newest nightly LastDB release is the gate. Stable lane advisory until a stable LastDB with app API 2 ships; re-require it after that release.
