@@ -6,11 +6,11 @@ name: ci-required
 #
 # Which LastDB (Tom, 2026-12-07): LastDB keeps the app contract and proves it on
 # every build. This app proves itself on a released LastDB, here. The newest
-# nightly is the gate. Stable LastDB is still 0.23.x and rejects app API 3.
-# Stable lane advisory until a stable LastDB with app API 3 ships; re-require it after that release.
+# nightly is the gate. Stable LastDB is still 0.23.x and rejects app API 5.
+# Stable lane advisory until a stable LastDB with app API 5 ships; re-require it after that release.
 # This app does not build LastDB and has no scheduled run for LastDB changes.
 # Org pins no @lastdb/app-sdk, lastdb_app_client, or lastdb_api. It declares app
-# API 3 and runs on a node that speaks API 67, which LastDB SDK 3.0.0 requires.
+# API 5 and runs with a matching People release.
 on:
   pull_request:
     branches: [main]
@@ -49,9 +49,9 @@ jobs:
       - name: Check the Org command and its People dependency
         run: |
           set -euo pipefail
-          jq -e '.app_id == "org" and .app_api_version == 3 and .dependencies == {"people": "^3.0.0"}
+          jq -e '.app_id == "org" and .app_api_version == 5 and .dependencies == {"people": "^4.0.0"}
             and .install.links == [{"source": "src/org", "command": "org"}]' lastdb-app.json >/dev/null
-          # lastdb_api 3.0.0 SchemaRecordKeys holds only primary. An alternates member
+          # lastdb_api 5.1.0 SchemaRecordKeys holds only primary. An alternates member
           # or field_data_classifications is refused.
           jq -e '[.schemas[] | ((.record_keys | has("alternates")) or has("field_data_classifications"))] | any | not' lastdb-app.json >/dev/null
           test -x src/org
@@ -63,7 +63,7 @@ jobs:
       fail-fast: false
       matrix:
         lastdb: [stable, nightly]
-    # Nightly is the gate. Stable lane advisory until a stable LastDB with app API 3 ships; re-require it after that release.
+    # Nightly is the gate. Stable lane advisory until a stable LastDB with app API 5 ships; re-require it after that release.
     continue-on-error: ${{ matrix.lastdb == 'stable' }}
     # LastDB releases only the Apple silicon build.
     runs-on: macos-15
@@ -87,9 +87,9 @@ jobs:
         with:
           app-id: people
           path: people-source
-          # People 3.0.0 is an app API 3 listing. The action's default list is app API 1.
-          api-version: "3"
-          # No stable app API 3 list exists until a stable LastDB with app API 3 ships, so read
+          # People 4.0.0 is an app API 5 listing. The action's default list is app API 1.
+          api-version: "5"
+          # No stable app API 5 list exists until a stable LastDB with app API 5 ships, so read
           # the next list; return to the default stable channel after that release.
           channel: next
       - name: Fetch and verify the newest LastDB ${{ matrix.lastdb }}
@@ -122,7 +122,7 @@ jobs:
         if: ${{ failure() && matrix.lastdb == 'stable' }}
         shell: bash
         run: |
-          echo "::warning title=LastDB stable::Stable lane advisory until a stable LastDB with app API 3 ships; re-require it after that release."
+          echo "::warning title=LastDB stable::Stable lane advisory until a stable LastDB with app API 5 ships; re-require it after that release."
 
   ci-required:
     name: ci-required
