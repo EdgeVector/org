@@ -2,7 +2,7 @@
 # Fetch People from the PROD App Registry (same logic as EdgeVector/.github app-dependency).
 set -euo pipefail
 
-readonly GITHUB_ACTIONS_SHA=8f54c28453e3ae2297e7ede874a168ef0c3d68cc
+readonly GITHUB_ACTIONS_SHA=d449647f04e8ff727484074a7ec23053bc2d6d7e
 root="$RUNNER_TEMP/edgevector-github"
 if [ ! -d "$root/.git" ]; then
   env -u GH_TOKEN -u GITHUB_TOKEN git clone --filter=blob:none \
