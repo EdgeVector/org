@@ -35,11 +35,11 @@ jobs:
         with:
           persist-credentials: false
       - name: App CI rules
-        uses: EdgeVector/.github/app-ci-rules@f5da167ab70b2da28a268d902eef28d52892c3cf
+        uses: EdgeVector/.github/app-ci-rules@e22b2966208e1fda42e1cee1a8c5ddff53d5bb6b
         with:
           fail-on-findings: "true"
       - name: Check that CI points down the layers
-        uses: EdgeVector/.github/repo-layer-check@f5da167ab70b2da28a268d902eef28d52892c3cf
+        uses: EdgeVector/.github/repo-layer-check@e22b2966208e1fda42e1cee1a8c5ddff53d5bb6b
         with:
           fail-on-findings: "true"
       - name: Merge gate (scripts/ci.sh)
@@ -83,7 +83,7 @@ jobs:
           bun-version: "1.3.10"
       - name: Fetch People from the App Registry (range from lastdb-app.json)
         id: people
-        uses: EdgeVector/.github/app-dependency@f5da167ab70b2da28a268d902eef28d52892c3cf
+        uses: EdgeVector/.github/app-dependency@e22b2966208e1fda42e1cee1a8c5ddff53d5bb6b
         with:
           app-id: people
           path: people-source
@@ -94,7 +94,7 @@ jobs:
           channel: next
       - name: Fetch and verify the newest LastDB ${{ matrix.lastdb }}
         id: lastdb
-        uses: EdgeVector/.github/lastdb-node@f5da167ab70b2da28a268d902eef28d52892c3cf
+        uses: EdgeVector/.github/lastdb-node@e22b2966208e1fda42e1cee1a8c5ddff53d5bb6b
         with:
           channel: ${{ matrix.lastdb }}
           start: "false"
