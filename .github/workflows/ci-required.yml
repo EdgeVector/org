@@ -1,16 +1,10 @@
 name: ci-required
 
 # The gate of record for EdgeVector/org. The check job runs scripts/ci.sh and the
-# manifest checks. The org-loopback job runs the actual Org launcher with People and
-# stock Brain on a `lastdb dev` session of a released LastDB.
-#
-# Which LastDB (Tom, 2026-12-07): LastDB keeps the app contract and proves it on
-# every build. This app proves itself on a released LastDB, here. The newest
-# nightly is the gate. Stable LastDB is still 0.23.x and rejects app API 5.
-# Stable lane advisory until a stable LastDB with app API 5 ships; re-require it after that release.
-# This app does not build LastDB and has no scheduled run for LastDB changes.
-# Org pins no @lastdb/app-sdk, lastdb_app_client, or lastdb_api. It declares app
-# API 5 and runs with a matching People release.
+# manifest checks. Product operations call the shared app-lastdb-gates workflow:
+# nightly is the development gate (required); stable waits when Homebrew is behind
+# app_api_version. Org pins no @lastdb/app-sdk, lastdb_app_client, or lastdb_api.
+# It declares app API 5 and runs with a matching People release.
 on:
   pull_request:
     branches: [main]
@@ -35,11 +29,11 @@ jobs:
         with:
           persist-credentials: false
       - name: App CI rules
-        uses: EdgeVector/.github/app-ci-rules@a8f003dbf8c78e56dfa5801ea0435be74965c5dc
+        uses: EdgeVector/.github/app-ci-rules@d449647f04e8ff727484074a7ec23053bc2d6d7e
         with:
           fail-on-findings: "true"
       - name: Check that CI points down the layers
-        uses: EdgeVector/.github/repo-layer-check@a8f003dbf8c78e56dfa5801ea0435be74965c5dc
+        uses: EdgeVector/.github/repo-layer-check@d449647f04e8ff727484074a7ec23053bc2d6d7e
         with:
           fail-on-findings: "true"
       - name: Merge gate (scripts/ci.sh)
@@ -57,83 +51,23 @@ jobs:
           test -x src/org
           python3 -B src/org --help >/dev/null
 
-  org-loopback:
-    name: Standalone Org, People and Brain on LastDB ${{ matrix.lastdb }}
-    strategy:
-      fail-fast: false
-      matrix:
-        lastdb: [stable, nightly]
-    # Nightly is the gate. Stable lane advisory until a stable LastDB with app API 5 ships; re-require it after that release.
-    continue-on-error: ${{ matrix.lastdb == 'stable' }}
-    # LastDB releases only the Apple silicon build.
-    runs-on: macos-15
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "22"
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: "1.3.10"
-      - name: Fetch People from the App Registry (range from lastdb-app.json)
-        id: people
-        uses: EdgeVector/.github/app-dependency@a8f003dbf8c78e56dfa5801ea0435be74965c5dc
-        with:
-          app-id: people
-          path: people-source
-          # People 4.0.0 is an app API 5 listing. The action's default list is app API 1.
-          api-version: "5"
-          # No stable app API 5 list exists until a stable LastDB with app API 5 ships, so read
-          # the next list; return to the default stable channel after that release.
-          channel: next
-      - name: Fetch and verify the newest LastDB ${{ matrix.lastdb }}
-        id: lastdb
-        uses: EdgeVector/.github/lastdb-node@a8f003dbf8c78e56dfa5801ea0435be74965c5dc
-        with:
-          channel: ${{ matrix.lastdb }}
-          start: "false"
-      - name: Run the Org launcher with People and Brain
-        env:
-          LASTDB_CLI: ${{ steps.lastdb.outputs.lastdb }}
-          LASTDB_CHANNEL: ${{ matrix.lastdb }}
-          LASTDB_VERSION: ${{ steps.lastdb.outputs.version }}
-          LASTDB_TAG: ${{ steps.lastdb.outputs.tag }}
-          LASTDB_REVISION: ${{ steps.lastdb.outputs.revision }}
-          PEOPLE_VERSION: ${{ steps.people.outputs.version }}
-          PEOPLE_SHA: ${{ steps.people.outputs.sha }}
-        run: |
-          set -euo pipefail
-          python3 -B ci/org_launcher.py --cli "$LASTDB_CLI" --people people-source --people-sha "$PEOPLE_SHA" |
-            tee "$RUNNER_TEMP/org-launcher.log"
-          {
-            echo "## Standalone Org launcher on LastDB $LASTDB_CHANNEL"
-            echo "Org: $(git rev-parse HEAD)"
-            echo "People: $PEOPLE_VERSION ($PEOPLE_SHA), App Registry next"
-            echo "LastDB $LASTDB_CHANNEL: $LASTDB_VERSION, tag $LASTDB_TAG ($LASTDB_REVISION)"
-            cat "$RUNNER_TEMP/org-launcher.log"
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Note that the stable lane is advisory
-        if: ${{ failure() && matrix.lastdb == 'stable' }}
-        shell: bash
-        run: |
-          echo "::warning title=LastDB stable::Stable lane advisory until a stable LastDB with app API 5 ships; re-require it after that release."
+  operations:
+    name: Product operations
+    permissions:
+      contents: read
+    uses: ./.github/workflows/product-operations.yml
 
   ci-required:
     name: ci-required
     if: always()
-    needs: [check, org-loopback]
+    needs: [check, operations]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every job to succeed
         env:
-          CHECK_RESULT: ${{ needs.check.result }}
-          ORG_RESULT: ${{ needs.org-loopback.result }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          test "$CHECK_RESULT" = "success" || { echo "check: $CHECK_RESULT" >&2; exit 1; }
-          test "$ORG_RESULT" = "success" || { echo "org-loopback: $ORG_RESULT" >&2; exit 1; }
+          for r in $RESULTS; do
+            test "$r" = success || { echo "needed job result: $r" >&2; exit 1; }
+          done
+          echo "all needed jobs succeeded"
