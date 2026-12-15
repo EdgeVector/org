@@ -13,6 +13,10 @@ git -C "$root" checkout --detach "$GITHUB_ACTIONS_SHA"
 
 bash "$root/lastdb_contract/install.sh"
 
+contract_venv="${RUNNER_TEMP}/lastdb-contract-venv"
+test -x "$contract_venv/bin/python3"
+export PATH="$contract_venv/bin:$PATH"
+
 out="$RUNNER_TEMP/people-fetch.out"
 : >"$out"
 GITHUB_OUTPUT="$out" python3 "$root/app-dependency/fetch.py" \
