@@ -73,9 +73,9 @@ class Session:
             "dependencies": manifest["dependencies"],
         }
         receipt = {
-            "app_id": app, "sha": sha, "version": version, "channel": "next",
-            "index": "local-dev", "trust": "local-dev", "publisher": "local-dev",
-            "consent_hash": "", "inactive": False, "installed_at": created, "listing": listing,
+            "app_id": app, "sha": sha, "version": 1, "app_version": version, "channel": "next",
+            "index": "local-dev", "trust": "local_checkout", "publisher": "local-dev",
+            "consent_hash": "", "inactive": False, "installed_at_ms": 0, "listing": listing,
         }
         (active / "lastdb-app-install.json").write_text(json.dumps(receipt))
         (root / "current").symlink_to(Path("versions") / sha, target_is_directory=True)

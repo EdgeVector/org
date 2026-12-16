@@ -10,16 +10,13 @@ Release compatibility and version sources: [VERSIONING.md](VERSIONING.md).
 
 Org runs installed LastDB apps against organization databases configured in
 [People](https://github.com/EdgeVector/people). The `org` registry package
-declares `people: ^4.0.0`: People 4.0.0 or a newer stable 4.x release.
+requires People 5.x (`people: ^5.0.0`).
 People makes and checks contacts itself (`people contact`), and no part
 of Org runs a LastDB contact command.
-Org 4.0 declares `"app_api_version": 5` and needs a LastDB node that speaks
-app API 5. The installer
-includes a missing People app in the install plan, keeps an installed People
-version that satisfies the range, and asks before changing an installed
-version to satisfy it. People checks that the selected LastDB speaks
-exactly those versions;
-its grants decide writes in every shared database: `write` publishes directly,
+Org 5 and People 5 require LastDB app API 6. The installer keeps a compatible
+People version or resolves the required version from the same registry tree.
+On app API 5, use Org 4 with People 4.
+LastDB grants decide writes in every shared database. `write` publishes directly,
 `submit` sends a proposal for the publisher to decide, and `read` is read only.
 There is no birth policy or special database kind. Hosted sharing also needs
 a relay serving revision 7 or later.
@@ -57,7 +54,7 @@ python3 -B src/org --help
 Required CI runs `scripts/ci.sh` plus the loopback integration job in
 [`.github/workflows/ci-required.yml`](.github/workflows/ci-required.yml).
 The loopback job gates on the newest nightly LastDB release. Stable LastDB
-0.23.x rejects app API 5. Stable lane advisory until a stable LastDB with app API 5 ships; re-require it after that release.
+0.23.x rejects app API 6. Stable lane advisory until a stable LastDB with app API 6 ships; re-require it after that release.
 
 ## Links
 

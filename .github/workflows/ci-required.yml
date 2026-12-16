@@ -4,7 +4,7 @@ name: ci-required
 # manifest checks. Product operations call the shared app-lastdb-gates workflow:
 # nightly is the development gate (required); stable waits when Homebrew is behind
 # app_api_version. Org pins no @lastdb/app-sdk, lastdb_app_client, or lastdb_api.
-# It declares app API 5 and runs with a matching People release.
+# It declares app API 6 and runs with a matching People release.
 on:
   pull_request:
     branches: [main]
@@ -29,11 +29,11 @@ jobs:
         with:
           persist-credentials: false
       - name: App CI rules
-        uses: EdgeVector/.github/app-ci-rules@d449647f04e8ff727484074a7ec23053bc2d6d7e
+        uses: EdgeVector/.github/app-ci-rules@e3a73e828f3eeea79d84325e860e3db0327c3314
         with:
           fail-on-findings: "true"
       - name: Check that CI points down the layers
-        uses: EdgeVector/.github/repo-layer-check@d449647f04e8ff727484074a7ec23053bc2d6d7e
+        uses: EdgeVector/.github/repo-layer-check@e3a73e828f3eeea79d84325e860e3db0327c3314
         with:
           fail-on-findings: "true"
       - name: Merge gate (scripts/ci.sh)
@@ -43,9 +43,9 @@ jobs:
       - name: Check the Org command and its People dependency
         run: |
           set -euo pipefail
-          jq -e '.app_id == "org" and .app_api_version == 5 and .dependencies == {"people": "^4.0.0"}
+          jq -e '.app_id == "org" and .app_api_version == 6 and .dependencies == {"people": "^5.0.0"}
             and .install.links == [{"source": "src/org", "command": "org"}]' lastdb-app.json >/dev/null
-          # lastdb_api 5.1.0 SchemaRecordKeys holds only primary. An alternates member
+          # App API 6 SchemaRecordKeys holds only primary. An alternates member
           # or field_data_classifications is refused.
           jq -e '[.schemas[] | ((.record_keys | has("alternates")) or has("field_data_classifications"))] | any | not' lastdb-app.json >/dev/null
           test -x src/org
