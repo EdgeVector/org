@@ -168,7 +168,20 @@ def require_note(session, role, scope, slug, expected):
 def exercise_owner(session):
     run = session.people_json
     session.install_checkout("owner", ORG)
-    refused(session.brain("owner", "work", "get", SLUG, check=False), "app 'people' is not installed")
+    # A missing current path may fail canonicalization before LastDB can read the receipt.
+    owner = session.homes["owner"]
+    try:
+        (owner.parent / "apps" / owner.name / "people/current").lstat()
+    except FileNotFoundError:
+        pass
+    else:
+        raise RuntimeError("expected a fresh owner without an active People release")
+    direct = session.people_cli("owner", "db", "app-binding", "--", "work", "brain", check=False)
+    error = direct.stderr.strip()
+    if direct.returncode == 0 or not ("app 'people' is not installed" in error
+                                      or error == "error: No such file or directory (os error 2)"):
+        raise RuntimeError("LastDB did not refuse the absent People launcher")
+    refused(session.brain("owner", "work", "get", SLUG, check=False), "org: " + " ".join(error.split()))
     session.install_checkout("owner", session.people)
     session.install_brain("owner")
     refused(session.brain("owner", "work", "get", SLUG, check=False), "work has no binding")
