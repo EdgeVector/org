@@ -17,6 +17,9 @@ SLUG = "org-launcher-proof"
 class Session:
     def __init__(self, cli, people, people_sha, root):
         self.cli, self.people, self.root = cli, people, root
+        self.channel = {"stable": "stable", "nightly": "next"}[os.environ["LASTDB_CHANNEL"]]
+        if self.channel != os.environ["PEOPLE_CHANNEL"]:
+            raise RuntimeError("People came from the wrong Registry channel")
         # People comes from its App Registry release, which has no .git: the release names its commit.
         self.release_shas = {people: people_sha}
         self.links = root / ".local" / "bin"
@@ -35,7 +38,8 @@ class Session:
         return result
 
     def start(self):
-        state = json.loads(self.dev("up", "--preset", "org", "--people-source", self.people,
+        state = json.loads(self.dev("up", "--preset", "org", "--channel", self.channel,
+                                    "--people-source", self.people,
                                     "--json", timeout=240).stdout)
         relay = state["relay"]
         if relay["kind"] != "local" or not relay["url"].startswith("http://127.0.0.1:"):
@@ -59,7 +63,7 @@ class Session:
         (active / "source").symlink_to(source, target_is_directory=True)
         created = "1970-01-01T00:00:00Z"
         listing = {
-            "app_id": app, "channel": "next", "app_version": version, "sha": sha,
+            "app_id": app, "channel": self.channel, "app_version": version, "sha": sha,
             "source": manifest["source"], "api_version": manifest["app_api_version"], "lastdb_build": "local-dev",
             "publisher_account": "local-dev", "publisher_key": "", "publisher_sig": "",
             "status": "listed", "published_at": created,
@@ -73,7 +77,7 @@ class Session:
             "dependencies": manifest["dependencies"],
         }
         receipt = {
-            "app_id": app, "sha": sha, "version": 1, "app_version": version, "channel": "next",
+            "app_id": app, "sha": sha, "version": 1, "app_version": version, "channel": self.channel,
             "index": "local-dev", "trust": "local_checkout", "publisher": "local-dev",
             "consent_hash": "", "inactive": False, "installed_at_ms": 0, "listing": listing,
         }
@@ -87,7 +91,7 @@ class Session:
         (bin_dir / "lastdb").symlink_to(self.cli)
         setup = ["exec", role, "--", "/usr/bin/env", f"HOME={home}", self.cli,
                  "setup", "--app", "brain", "--non-interactive",
-                 "--env", "prod", "--channel", "next", "--json"]
+                 "--env", "prod", "--channel", self.channel, "--json"]
         result = self.dev(*setup, check=False, timeout=300)
         plan = re.search(r"--accept-dependency-plan ([0-9a-f]{64})", result.stderr)
         if result.returncode and plan:
@@ -98,6 +102,16 @@ class Session:
             result = self.dev(*setup, "--accept-dependency-plan", plan.group(1), check=False, timeout=300)
         if result.returncode:
             raise RuntimeError(f"lastdb dev exec failed: {result.stderr.strip()[-1200:]}")
+
+        # Verify the installed release, including its signed listing, in this role's app root.
+        node = self.homes[role]
+        receipt_path = node.parent / "apps" / node.name / "brain/current/lastdb-app-install.json"
+        receipt = json.loads(receipt_path.read_text())
+        listing = receipt["listing"]
+        if (receipt["channel"] != self.channel or listing["channel"] != self.channel
+                or listing["app_id"] != "brain" or receipt["sha"] != listing["sha"]):
+            raise RuntimeError("Brain receipt differs from the requested Registry release")
+        print(f"Installed Brain {listing['app_version']} on {self.channel} for {role}")
 
     def people_cli(self, role, *args, **options):
         return self.dev("exec", role, "--", self.cli, "app", "run", "people", "people", *args, **options)
