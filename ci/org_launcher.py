@@ -27,6 +27,8 @@ class Session:
         for command in ("lastdb", "org"):
             (self.links / command).symlink_to(cli)
         self.env = {name: os.environ[name] for name in ("PATH", "LANG", "LC_ALL") if name in os.environ}
+        # Older releases strip LASTDB_* from internal status calls, but preserve CI.
+        self.env.update(CI="true", LASTDB_TELEMETRY="off")
         self.env.update(HOME=str(root), PATH=str(self.links) + os.pathsep + self.env.get("PATH", os.defpath),
                         GIT_TERMINAL_PROMPT="0", LASTSEEK_BIN=str(root / "absent-lastseek"))
 
@@ -45,6 +47,17 @@ class Session:
         if relay["kind"] != "local" or not relay["url"].startswith("http://127.0.0.1:"):
             raise RuntimeError("the operation requires its own loopback relay")
         self.homes = {node["name"]: Path(node["home"]) for node in state["nodes"]}
+
+    def check_usage(self):
+        # The owner is deliberately offline at the end of the operation.
+        result = subprocess.run([self.cli, "--data-dir", self.homes["owner"], "telemetry", "status", "--json"],
+                                cwd=self.root, env=self.env, capture_output=True, check=True, timeout=30)
+        usage = json.loads(result.stdout)["usage"]
+        if usage["enabled"] is not False or usage["install_id"] is not None:
+            raise RuntimeError("Org owner must have usage disabled and no install ID")
+        if any((home / "telemetry" / "install-id").exists() for home in self.homes.values()):
+            raise RuntimeError("A temporary Org role created an install ID")
+        print(f"Anonymous usage disabled. No install IDs on {len(self.homes)} temporary Org homes.")
 
     def install_checkout(self, role, source):
         """Register the manifest normally and give the dev launcher a local checkout."""
@@ -263,7 +276,9 @@ def main():
                           Path(directory))
         try:
             session.start()
+            session.check_usage()
             exercise_members(session, exercise_owner(session))
+            session.check_usage()
         finally:
             session.dev("down", "--delete")
 
