@@ -71,3 +71,5 @@ Open issues and pull requests in this repository. LastDB's
 and [code of conduct](https://github.com/EdgeVector/lastdb/blob/main/CODE_OF_CONDUCT.md)
 apply here too. Ask questions in
 [LastDB Discussions](https://github.com/EdgeVector/lastdb/discussions).
+
+<!-- proof line, removed before merge: decision-2026-01-01-example -->
