@@ -45,7 +45,8 @@ def main():
         executable = str(Path(executable).resolve())
         home = str(Path(args.data_dir).resolve())
         database, command = binding_for(executable, home, args.org, args.app)
-        argv = [executable, "--data-dir", home, "--db", database, "app", "run", args.app, command, *args.args]
+        # "--" keeps a leading --help or -h for the app; without it `lastdb app run` takes it.
+        argv = [executable, "--data-dir", home, "--db", database, "app", "run", args.app, command, "--", *args.args]
         os.execv(executable, argv)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(f"org: {' '.join(str(error).split())}", file=sys.stderr)
