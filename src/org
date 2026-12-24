@@ -22,7 +22,8 @@ def binding_for(executable, home, org, app):
         if "has no binding for" in message:
             hint = unknown_org_hint(executable, home, org)
             if hint:
-                message = f"{hint}. There is no {org} binding for {app}."
+                # Keep People's own line: callers match on it.
+                message = f"{message}. Note: {hint}"
         raise ValueError(message)
 
     binding = json.loads(result.stdout)
