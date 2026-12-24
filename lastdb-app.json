@@ -17,7 +17,13 @@
   "metadata": {
     "display_name": "Org",
     "description": "Run installed LastDB apps against organization databases configured in People.",
-    "homepage_url": "https://github.com/EdgeVector/org"
+    "homepage_url": "https://github.com/EdgeVector/org",
+    "category": "business",
+    "tags": [
+      "organizations",
+      "sharing",
+      "teams"
+    ]
   },
   "contract_surfaces": [
     "http"
