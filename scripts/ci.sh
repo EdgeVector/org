@@ -35,7 +35,7 @@ PYTHONPYCACHEPREFIX="$pycache_dir" "$PYTHON" -m py_compile src/org ci/org_launch
 
 # 4. shell syntax
 shopt -s nullglob 2>/dev/null || true
-for f in scripts/*.sh; do
+for f in scripts/*.sh ci/*.sh; do
   [ -f "$f" ] || continue
   echo "bash -n $f"
   bash -n "$f"
