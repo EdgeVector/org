@@ -34,3 +34,7 @@ Org 5 requires LastDB app API 6 and People `^5.0.0`. The launcher still reads
 the same database bindings through `people db app-binding`. It keeps command
 arguments, database selection and exit behavior unchanged. Keep Org 4 and
 People 4 available together on app API 5.
+
+## 5.0.1
+
+A compatible fix. A leading `--help` or `-h` after the app ID now reaches the app's command instead of showing LastDB's `app run` help. A wrong organization name reports the saved database names, and the missing-argument error no longer lists the app's arguments as required. Bindings, supported versions and exit behavior are unchanged.
