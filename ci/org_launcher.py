@@ -215,7 +215,6 @@ def exercise_owner(session):
 
     notes = ((None, "Personal note"), ("work", "Work note"), ("home", "Family note"))
     for scope, value in notes:
-        session.brain("owner", scope, "init")
         session.brain("owner", scope, "put", SLUG, input=note(value))
         require_note(session, "owner", scope, SLUG, value)
     session.dev("stop", "owner")
@@ -244,7 +243,6 @@ def exercise_members(session, work):
                             lambda: session.people_cli(role, "db", "attach-app", "work", "brain", check=False))
         if joined["id"] != work["id"] or json.loads(attached.stdout)["databaseId"] != work["id"]:
             raise RuntimeError(f"{role} bound Brain to a different database")
-        session.brain(role, "work", "init")
 
     session.dev("stop", "owner")
     if session.dev("exec", "owner", "--", "true", check=False).returncode == 0:
