@@ -26,7 +26,6 @@ With People, Org and Brain installed on the selected LastDB node:
 ```sh
 people db create work --org
 people db attach-app work brain
-org work brain init
 org work brain get project-note
 ```
 
