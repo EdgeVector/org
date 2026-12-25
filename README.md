@@ -9,17 +9,7 @@ A [LastDB](https://lastdb.com) app. LastDB lets you build collaborative apps wit
 Release compatibility and version sources: [VERSIONING.md](VERSIONING.md).
 
 Org runs installed LastDB apps against organization databases configured in
-[People](https://github.com/EdgeVector/people). The `org` registry package
-requires People 5.x (`people: ^5.0.0`).
-People makes and checks contacts itself (`people contact`), and no part
-of Org runs a LastDB contact command.
-Org 5 and People 5 require LastDB app API 6. The installer keeps a compatible
-People version or resolves the required version from the same registry tree.
-On app API 5, use Org 4 with People 4.
-LastDB grants decide writes in every shared database. `write` publishes directly,
-`submit` sends a proposal for the publisher to decide, and `read` is read only.
-There is no birth policy or special database kind. Hosted sharing also needs
-a relay serving revision 7 or later.
+[People](https://github.com/EdgeVector/people).
 
 With People, Org and Brain installed on the selected LastDB node:
 
@@ -30,19 +20,7 @@ org work brain init
 org work brain get project-note
 ```
 
-People owns invitations, signed grants and per-app database bindings. The
-launcher asks the installed People app for the binding and delegates to
-LastDB's database-bound app launcher. A joined writer or reader can save a
-local binding after the shared database and its schemas are ready.
-
-`lastdb app run org org work brain ...` selects the registry-installed Org
-launcher explicitly.
-
-Org's required CI exercises both apps in an isolated LastDB session with
-stock Brain. It checks missing dependencies and bindings, record isolation
-across databases, and direct member publication with the owner offline.
-Each member's contact comes from `people contact --out FILE` on its own
-running node; the owner saves it with `people person add`.
+People owns invitations, signed grants and per-app database bindings.
 
 ## Checks
 
@@ -51,10 +29,7 @@ bash scripts/ci.sh
 python3 -B src/org --help
 ```
 
-Required CI runs `scripts/ci.sh` plus the loopback integration job in
-[`.github/workflows/ci-required.yml`](.github/workflows/ci-required.yml).
-The loopback job gates on the newest nightly LastDB release. Stable LastDB
-0.23.x rejects app API 6. Stable lane advisory until a stable LastDB with app API 6 ships; re-require it after that release.
+Required CI is [`.github/workflows/ci-required.yml`](.github/workflows/ci-required.yml).
 
 ## Links
 
